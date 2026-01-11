@@ -9,6 +9,7 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   name: text("name").notNull(),
   role: text("role").notNull().default("user"), // 'admin' | 'user'
+  status: text("status").notNull().default("active"), // 'active' | 'blocked'
   faceDescriptor: jsonb("face_descriptor"), // Store face embedding as JSON array
   hasVoted: boolean("has_voted").default(false),
 });

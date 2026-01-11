@@ -1,17 +1,20 @@
 import { db } from "./db";
 import { users, candidates, votes, type User, type InsertUser, type Candidate, type InsertCandidate, type Vote } from "@shared/schema";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByVoterId(voterId: string): Promise<User | undefined>;
+  getAllUsers(): Promise<User[]>;
   createUser(user: InsertUser & { faceDescriptor: any }): Promise<User>;
+  updateUserStatus(id: number, status: string): Promise<User>;
   getAllCandidates(): Promise<Candidate[]>;
   createCandidate(candidate: InsertCandidate): Promise<Candidate>;
   deleteCandidate(id: number): Promise<void>;
   castVote(userId: number, candidateId: number): Promise<void>;
   hasUserVoted(userId: number): Promise<boolean>;
   getVoteStats(): Promise<any[]>;
+  resetElection(): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -25,8 +28,20 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
+  async getAllUsers(): Promise<User[]> {
+    return await db.select().from(users);
+  }
+
   async createUser(insertUser: InsertUser & { faceDescriptor: any }): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async updateUserStatus(id: number, status: string): Promise<User> {
+    const [user] = await db.update(users)
+      .set({ status: status as any })
+      .where(eq(users.id, id))
+      .returning();
     return user;
   }
 
@@ -70,6 +85,19 @@ export class DatabaseStorage implements IStorage {
       party: candidates.party,
       votes: candidates.votes
     }).from(candidates);
+  }
+
+  async resetElection(): Promise<void> {
+    await db.transaction(async (tx) => {
+      // Clear votes table
+      await tx.delete(votes);
+      
+      // Reset user hasVoted status
+      await tx.update(users).set({ hasVoted: false });
+      
+      // Reset candidate votes
+      await tx.update(candidates).set({ votes: 0 });
+    });
   }
 }
 

@@ -42,6 +42,39 @@ export const api = {
       },
     },
   },
+  admin: {
+    users: {
+      list: {
+        method: "GET" as const,
+        path: "/api/admin/users",
+        responses: {
+          200: z.array(z.custom<typeof users.$inferSelect>()),
+          403: z.object({ message: z.string() }),
+        },
+      },
+      updateStatus: {
+        method: "PATCH" as const,
+        path: "/api/admin/users/:id/status",
+        input: z.object({
+          status: z.enum(["active", "blocked"]),
+        }),
+        responses: {
+          200: z.custom<typeof users.$inferSelect>(),
+          403: z.object({ message: z.string() }),
+        },
+      },
+    },
+    election: {
+      reset: {
+        method: "POST" as const,
+        path: "/api/admin/election/reset",
+        responses: {
+          200: z.object({ message: z.string() }),
+          403: z.object({ message: z.string() }),
+        },
+      },
+    },
+  },
   candidates: {
     list: {
       method: "GET" as const,

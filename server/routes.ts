@@ -40,9 +40,15 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
   
-  // Auth Middleware
+    // Auth Middleware
   const isAuthenticated = (req: any, res: any, next: any) => {
-    if (req.isAuthenticated()) return next();
+    if (req.isAuthenticated()) {
+      if (req.user.status === 'blocked') {
+        req.logout(() => {});
+        return res.status(403).json({ message: "Account blocked" });
+      }
+      return next();
+    }
     res.status(401).json({ message: "Unauthorized" });
   };
 
@@ -96,6 +102,7 @@ export async function registerRoutes(
       const user = await storage.createUser({
         ...input,
         password: hashedPassword,
+        status: "active",
         faceDescriptor: input.faceDescriptor || [], // Ensure we store it if provided
       });
       
@@ -123,6 +130,27 @@ export async function registerRoutes(
 
   app.get(api.auth.me.path, isAuthenticated, (req, res) => {
     res.json(req.user);
+  });
+
+  // Admin Routes
+  app.get(api.admin.users.list.path, isAdmin, async (req, res) => {
+    const users = await storage.getAllUsers();
+    res.json(users);
+  });
+
+  app.patch(api.admin.users.updateStatus.path, isAdmin, async (req, res) => {
+    try {
+      const { status } = api.admin.users.updateStatus.input.parse(req.body);
+      const user = await storage.updateUserStatus(Number(req.params.id), status);
+      res.json(user);
+    } catch (err) {
+      res.status(400).json({ message: "Invalid status" });
+    }
+  });
+
+  app.post(api.admin.election.reset.path, isAdmin, async (req, res) => {
+    await storage.resetElection();
+    res.json({ message: "Election reset successfully" });
   });
 
   // Candidate Routes
