@@ -6,7 +6,7 @@ import { FaceCapture } from "@/components/FaceCapture";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
-import { LogOut, Vote as VoteIcon, CheckCircle, AlertOctagon } from "lucide-react";
+import { LogOut, Vote as VoteIcon, CheckCircle, AlertOctagon, Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
 
 export default function Dashboard() {
@@ -21,13 +21,8 @@ export default function Dashboard() {
 
   if (userLoading || candidatesLoading) {
     return (
-      <div className="min-h-screen p-8 bg-background">
-        <div className="max-w-7xl mx-auto space-y-8">
-           <Skeleton className="h-12 w-48 rounded-lg" />
-           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-             {[1,2,3].map(i => <Skeleton key={i} className="h-96 rounded-2xl" />)}
-           </div>
-        </div>
+      <div className="min-h-screen p-8 bg-background flex items-center justify-center">
+         <Loader2 className="animate-spin w-8 h-8 text-primary" />
       </div>
     );
   }
