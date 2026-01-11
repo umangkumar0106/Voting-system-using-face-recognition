@@ -104,7 +104,7 @@ export default function Dashboard() {
               key={candidate.id} 
               candidate={candidate} 
               onVote={handleVoteClick}
-              disabled={user.hasVoted}
+              disabled={!!user.hasVoted}
             />
           ))}
           {candidates?.length === 0 && (
