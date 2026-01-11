@@ -220,5 +220,20 @@ export async function registerRoutes(
     await storage.createCandidate({ name: "Charlie Brown", party: "Independent", symbol: "🌳" });
   }
 
+  const existingAdmin = await storage.getUserByVoterId("admin");
+  if (!existingAdmin) {
+    console.log("Seeding admin user...");
+    const hashedPassword = await hashPassword("admin123");
+    await storage.createUser({
+      voterId: "admin",
+      password: hashedPassword,
+      name: "Administrator",
+      email: "admin@voting.com",
+      role: "admin",
+      status: "active",
+      faceDescriptor: []
+    });
+  }
+
   return httpServer;
 }
