@@ -1,6 +1,13 @@
-node_modules
-dist
-.DS_Store
-server/public
+# Dependencies
+node_modules/
+
+# Environment variables - Contains secrets!
+.env
+
+# Build artifacts
+dist/
+server/public/
 vite.config.ts.*
 *.tar.gz
+# OS files
+.DS_Store
